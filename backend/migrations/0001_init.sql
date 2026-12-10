@@ -1,4 +1,4 @@
-CREATE TABLE users()
+CREATE TABLE users(
 id    BIGSERIAL   PRIMARY KEY,
 name  TEXT    NOT NULL,
 email TEXT  NOT NULL UNIQUE,
@@ -31,7 +31,7 @@ company TEXT     NOT NULL DEFAULT '',
 email   TEXT       NOT NULL UNIQUE DEFAULT '',
 phone   TEXT       NOT NULL DEFAULT '',
 notes   TEXT      NOT NULL DEFAULT '',
-created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
 CREATE TABLE deals(
