@@ -6,7 +6,7 @@ password_hash TEXT NOT NULL,
 role    TEXT  NOT NULL DEFAULT 'member' CHECK (role IN ('admin', 'member')),
 created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 
-)
+);
 
 CREATE TABLE leads(
 id      BIGSERIAL   PRIMARY KEY,
@@ -21,7 +21,7 @@ stage   TEXT     NOT NULL DEFAULT 'New'
 status   TEXT     NOT NULL  DEFAULT 'Active'
                          CHECK(status IN ('Active', 'Inactive')),
 created_at  TIMESTAMPTZ   NOT NULL DEFAULT NOW()
-)
+);
 
 
 CREATE TABLE customers(
@@ -32,7 +32,7 @@ email   TEXT       NOT NULL UNIQUE DEFAULT '',
 phone   TEXT       NOT NULL DEFAULT '',
 notes   TEXT      NOT NULL DEFAULT '',
 created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-)
+);
 
 CREATE TABLE deals(
 id   BIGSERIAL   PRIMARY KEY,
@@ -43,7 +43,7 @@ stage TEXT NOT NULL DEFAULT 'New'
     CHECK (stage IN('New','Qualified','Proposal','Negotiation','Lost','Won')),
 expected_close   DATE,
 created_at TIMESTAMPTZ  NOT NULL DEFAULT NOW()
-)
+);
 
 CREATE TABLE activities(
 id   BIGSERIAL   PRIMARY KEY,
@@ -57,7 +57,7 @@ title TEXT NOT NULL,
     notes TEXT NOT NULL DEFAULT '',
     created_by BIGINT REFERENCES  users(id) ON DELETE SET NULL,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-)
+);
     CREATE TABLE reports(
 id    BIGSERIAL PRIMARY KEY,
 title TEXT   NOT NULL,
@@ -67,7 +67,7 @@ format   TEXT  NOT NULL DEFAULT 'PDF' CHECK(format IN('PDF','CSV')),
 created_by BIGINT  REFERENCES users (id) ON DELETE SET NULL,
 created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     CHECK(date_from <= date_to)
-)
+);
 
 
 CREATE INDEX idx_leads_created_at ON leads (created_at);
