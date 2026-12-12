@@ -1,0 +1,27 @@
+//teams and users, everyone can see their own teams but
+//only admins can add or remove people
+use axum::{
+    extract::{Path,State},
+    Json,http::StatusCode,
+};
+
+
+
+
+use chrono::{DateTime, Utc};
+
+use serde::{Deserialize, Serialize};
+use sqlx::AssertSqlSafe;
+pub struct User{
+    pub id: i32,
+    pub name: String.
+    pub email: String.
+    pub role: String,
+    pub created_at: DateTime<Utc>
+}
+
+//GET /api/users - to list all the users
+//
+//POST /api/users - to create a new user(only admins can do this )
+//
+//DELETE /api/users - to delete a user(only admins can do this)
