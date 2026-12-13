@@ -83,3 +83,34 @@ pub struct ChangePasswordInput{
 }
 
 //PUT /api/auth/password
+pub async fn change_password(
+    State(state): State<AppState>,
+    user: AuthUser,
+    Json(input): Json<ChangePasswordInput>,
+)-> AppResult<StatusCode> {
+    if input.new_password.len()<8{
+        return Err(AppError::BadRequest("New password must be atleast 8 character".into()));
+    }
+    let current_hash: String= sqlx::query_scalar("SELECT password_hash FROM users WHERE id=$1")
+        .bind(user.id)
+        .fetch_one(&state.db)
+        .await?;
+    if !verify_password(&input.current_password. &current_hash){
+return Err(AppError::BadRequest("current password is incorrect".into()));
+
+    }
+    sqlx::query("UPDATE users SET password_hash =$1 WHERE id=$2")
+        .bind(hash_password(&input.new_password)?)
+        .bind(user.id)
+        .execute(&state.db)
+        .await?;
+    Ok(StatusCode::NO_CONTENT)
+}
+
+async fn find_user(state: &AppState, id: i64) -> AppResult<User>{
+sqlx::query_as::<_, User>(AssertSqlSafe(format!("SELECT {USER_COLUMNS} FROM users WHERE ID = $1")))
+    .bind(id)
+        .fetch_optional(&state.db)
+        .await?
+    .ok_or(AppError::Unauthorized)
+}

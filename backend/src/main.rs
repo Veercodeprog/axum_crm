@@ -3,6 +3,7 @@
 
 mod config;
 // a pool is something that keeps few db connections open and share them
+mod auth;
 mod error;
 mod handlers;
 mod routes;
@@ -33,6 +34,9 @@ async fn main() {
         .await
         .expect("Failed to run migrations");
     tracing::info!("database is ready");
+    auth::create_first_admin(&db)
+        .await
+        .expect("Failed to create first admin");
     let state = AppState {
         db,
         jwt_secret: config.jwt_secret.clone(),

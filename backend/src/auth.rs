@@ -31,7 +31,7 @@ pub fn verify_password(password: &str, stored_hash: &str) -> bool {
         Err(_) => false,
     }
 }
-
+#[derive(Debug, Deserialize, Serialize)]
 struct Claims {
     sub: i64,
     role: String,
@@ -43,7 +43,7 @@ struct Claims {
 pub fn create_token(user_id: i64, role: &str, secret: &str) -> AppResult<String> {
     let expires = Utc::now() + Duration::hours(TOKEN_LIFETIME_HOURS);
     let claims = Claims {
-        sub: user_id,
+        sub: user.id,
         role: role.to_string(),
         exp: expires.timestamp() as usize,
     };
@@ -55,7 +55,7 @@ pub fn create_token(user_id: i64, role: &str, secret: &str) -> AppResult<String>
 }
 
 pub struct AuthUser {
-    pub user_id: i64,
+    pub id: i64,
     pub role: String,
 }
 
