@@ -11,7 +11,7 @@ pub fn router(state: AppState) -> Router {
         .route("/health", get(health::health)) //auth
         ////sign in
         .route("/auth/login", post(auth::login))
-        .route("auth/me", get(auth::me).put(auth::update_me))
+        .route("/auth/me", get(auth::me).put(auth::update_me))
         .route("/users", get(users::list).post(users::create))
         .route("/users/{id}", axum::routing::delete(users::delete));
 

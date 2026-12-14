@@ -10,7 +10,7 @@ use argon2::{
     password_hash::{PasswordHasher, PasswordVerifier, phc::PasswordHash},
 };
 use axum::{extract::FromRequestParts, http::request::Parts};
-use chrono::{Duration, Time, Utc};
+use chrono::{Duration, Utc};
 use jsonwebtoken::{DecodingKey, EncodingKey, Header, Validation, decode, encode};
 use serde::{Deserialize, Serialize};
 use sqlx::PgPool;
@@ -25,8 +25,8 @@ pub fn hash_password(password: &str) -> AppResult<String> {
 
 pub fn verify_password(password: &str, stored_hash: &str) -> bool {
     match PasswordHash::new(stored_hash) {
-        Ok(parsed) => Argon::default()
-            .verify_password(password.as_bytes, &parsed)
+        Ok(parsed) => Argon2::default()
+            .verify_password(password.as_bytes(), &parsed)
             .is_ok(),
         Err(_) => false,
     }
@@ -43,7 +43,7 @@ struct Claims {
 pub fn create_token(user_id: i64, role: &str, secret: &str) -> AppResult<String> {
     let expires = Utc::now() + Duration::hours(TOKEN_LIFETIME_HOURS);
     let claims = Claims {
-        sub: user.id,
+        sub: user_id,
         role: role.to_string(),
         exp: expires.timestamp() as usize,
     };
@@ -51,7 +51,7 @@ pub fn create_token(user_id: i64, role: &str, secret: &str) -> AppResult<String>
     let key = EncodingKey::from_secret(secret.as_bytes())
         .map_err(|e| AppError::Internal(e.to_string()))?;
 
-    encode(&Header::default(), &claims, &key).map_err(|e| AppError::Internal(e.to_string()))?;
+    encode(&Header::default(), &claims, &key).map_err(|e| AppError::Internal(e.to_string()))
 }
 
 pub struct AuthUser {
@@ -92,13 +92,16 @@ impl FromRequestParts<AppState> for AuthUser {
 }
 
 pub async fn create_first_admin(db: &PgPool, config: &Config) -> AppResult<()> {
-    let count: i64 = sqlx::query_scaler("SELECT COUNT(*) from users")
-        .fetch_one(db)
-        .await?;
+    let count: i64 = sqlx::query_scalar(
+        "SELECT COUNT(*) FROM u
+sers",
+    )
+    .fetch_one(db)
+    .await?;
     if count > 0 {
         return Ok(());
     }
-    let hash = hash_password(&config.admin_password);
+    let hash = hash_password(&config.admin_password)?;
     sqlx::query(
         "INSERT INTO USERS(name, email, password_hash, role)
 VALUES($1,$2,$3,'admin' )

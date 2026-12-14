@@ -14,10 +14,9 @@ use crate::state::AppState;
 use serde::{Deserialize, Serialize};
 
 use sqlx::AssertSqlSafe;
-
-#[derive(Serialize, sqlx::FormRow)]
+#[derive(Serialize, sqlx::FromRow)]
 pub struct User {
-    pub id: i32,
+    pub id: i64,
     pub name: String,
     pub email: String,
     pub role: String,
@@ -25,7 +24,7 @@ pub struct User {
 }
 
 pub const USER_COLUMNS: &str = "id, name, email, role, created_at";
-
+#[derive(Deserialize)]
 pub struct NewUser {
     pub name: String,
     pub email: String,
@@ -56,9 +55,11 @@ pub async fn create(
     one_of(&input.role, &["admin", "member"], "Role")?;
     if input.password.len() < 8 {
         return Err(AppError::BadRequest(
-            "Password must be atleast 8 characters",
+            "Password must be atleast 8 characters".into(),
         ));
     }
+    let password_hash = hash_password(&input.password)?;
+
     let created = sqlx::query_as::<_, User>(AssertSqlSafe(format!(
         "INSERT INTO users(name, email, password_hash, role)\
 VALUES($1,$2,$3,$4)
@@ -67,7 +68,7 @@ VALUES($1,$2,$3,$4)
     )))
     .bind(input.name.trim())
     .bind(input.email.trim().to_lowercase())
-    .bind(hash_password(&input.password))
+    .bind(&password_hash)
     .bind(&input.role)
     .fetch_one(&state.db)
     .await?;

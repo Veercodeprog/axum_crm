@@ -34,7 +34,7 @@ async fn main() {
         .await
         .expect("Failed to run migrations");
     tracing::info!("database is ready");
-    auth::create_first_admin(&db)
+    auth::create_first_admin(&db, &config)
         .await
         .expect("Failed to create first admin");
     let state = AppState {
